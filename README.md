@@ -12,7 +12,7 @@ em Python.
 | Parte | Situação |
 |---|---|
 | [`tools/triage.py`](tools/triage.py): triagem de logins SSH | Pronto, com testes |
-| [Caso 01](cases/01-ssh-bruteforce/): força bruta em SSH com login aceito | Triagem pronta, análise a escrever |
+| [Caso 01](cases/01-ssh-bruteforce/): força bruta em SSH com login aceito | Concluído, com [relatório](cases/01-ssh-bruteforce/report.md) |
 | [`wazuh/`](wazuh/): SIEM e regra para força bruta lenta | Configurado, ainda não executado |
 | Casos 02 a 04: phishing, Windows e AWS | Planejados no [roadmap](docs/roadmap.md) |
 

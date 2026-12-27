@@ -27,5 +27,5 @@ O `--format markdown` gera o rascunho do relatório, só com os fatos do log.
 | Etapa | Situação |
 |---|---|
 | Triagem com o script | Feita |
-| Análise e conclusão | A escrever em [`report.md`](report.md) |
+| Análise e relatório | Feitos, em [`report.md`](report.md) |
 | Detecção no Wazuh | Ainda não executada |
