@@ -1,0 +1,41 @@
+Return-Path: <aviso@nuvora-acesso.example>
+Received: from mail.nuvora-acesso.example (mail.nuvora-acesso.example [203.0.113.80])
+ by mx.nuvora.example with ESMTPS id 7F3A21; Mon, 28 Dec 2026 09:12:44 -0300
+Received: from painel (localhost [127.0.0.1])
+ by mail.nuvora-acesso.example with ESMTP id 19C0; Mon, 28 Dec 2026 09:12:41 -0300
+Authentication-Results: mx.nuvora.example;
+ spf=pass smtp.mailfrom=nuvora-acesso.example;
+ dkim=pass header.d=nuvora-acesso.example;
+ dmarc=pass header.from=nuvora-acesso.example
+From: =?utf-8?q?Suporte_de_TI_Nuvora?= <aviso@nuvora-acesso.example>
+Reply-To: <suporte-nuvora@correio.example>
+To: <financeiro@nuvora.example>
+Subject: =?utf-8?q?Sua_senha_expira_hoje?=
+Date: Mon, 28 Dec 2026 09:12:40 -0300
+Message-ID: <20261228121240.19C0@nuvora-acesso.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="limite-exercicio"
+
+--limite-exercicio
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Olá,
+
+Sua senha expira hoje. Para não perder o acesso, confirme seus dados em até 2 horas:
+https://portal.nuvora.example.verifica-conta.example/senha
+
+Suporte de TI Nuvora
+
+--limite-exercicio
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Olá,</p>
+<p>Sua senha expira hoje. Para não perder o acesso, confirme seus dados em até 2 horas:</p>
+<p><a href="https://portal.nuvora.example.verifica-conta.example/senha">https://portal.nuvora.example/senha</a></p>
+<p>Suporte de TI Nuvora</p>
+</body></html>
+
+--limite-exercicio--

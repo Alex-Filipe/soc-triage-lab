@@ -29,8 +29,10 @@ import urllib.request
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from ipaddress import ip_address, ip_network
+from ipaddress import ip_address
 from pathlib import Path
+
+from lab_common import TODO, code, is_external, safe
 
 #: 5 falhas do mesmo IP em 15 min. A janela longa pega também a força bruta
 #: lenta, que passa por baixo da regra nativa do Wazuh (8 falhas em 120 s).
@@ -42,22 +44,6 @@ SUSPECT_FAILURES = 3
 
 SEVERITIES = ("CRÍTICO", "ALTO", "MÉDIO", "BAIXO", "INFORMATIVO")
 NEEDS_ATTENTION = SEVERITIES[:3]
-
-# O que não está aqui é "externo". As faixas de documentação (RFC 5737), usadas
-# nos logs de exemplo, contam como externas: representam IPs da internet.
-_INTERNAL_NETS = [
-    ip_network(n)
-    for n in (
-        "10.0.0.0/8",
-        "172.16.0.0/12",
-        "192.168.0.0/16",
-        "127.0.0.0/8",
-        "169.254.0.0/16",
-        "::1/128",
-        "fc00::/7",
-        "fe80::/10",
-    )
-]
 
 # Data no formato syslog tradicional ("Dec 27 03:11:45") ou ISO 8601, padrão do
 # rsyslog no Debian 12. O processo é "sshd" ou, no OpenSSH 9.8+, "sshd-session".
@@ -219,8 +205,7 @@ class SourceSummary:
 
     @property
     def is_external(self) -> bool:
-        addr = ip_address(self.srcip)
-        return not any(addr in net for net in _INTERNAL_NETS)
+        return is_external(self.srcip)
 
 
 def _summarize(
@@ -344,16 +329,6 @@ def lookup_reputation(summaries: list[SourceSummary], key: str) -> dict[str, dic
 # Saída
 # ---------------------------------------------------------------------------
 
-def _safe(value: str) -> str:
-    """Neutraliza caracteres de controle (ex.: sequências de escape do terminal)."""
-    return "".join(c if c.isprintable() else c.encode("unicode_escape").decode() for c in value)
-
-
-def _code(value: str) -> str:
-    """Trecho de código em Markdown que não quebra a tabela nem vira link."""
-    return "`" + _safe(value).replace("`", "'").replace("|", "\\|") + "`"
-
-
 def _login_dict(login: LoginAfterFailures) -> dict:
     return {
         "ts": login.event.ts.isoformat(),
@@ -415,31 +390,28 @@ def render_text(
             f"  Falhas: {s.failures}   Logins aceitos: {s.accepts}",
         ]
         if s.users_failed:
-            lines.append(f"  Contas com falha: {', '.join(map(_safe, sorted(s.users_failed)))}")
+            lines.append(f"  Contas com falha: {', '.join(map(safe, sorted(s.users_failed)))}")
         if s.burst:
             lines.append(
                 f"  Força bruta: {s.burst.failures} falhas entre {s.burst.start} e {s.burst.end}"
             )
         logins = s.compromise or s.suspect_logins
         lines += [
-            f"  Login aceito após falhas: '{_safe(x.event.user)}' em {x.event.ts}"
+            f"  Login aceito após falhas: '{safe(x.event.user)}' em {x.event.ts}"
             for x in logins[:3]
         ]
         if len(logins) > 3:
             lines.append(f"  ... e mais {len(logins) - 3} logins (use --format json)")
         rep = reputation.get(s.srcip)
         if rep and "error" in rep:
-            lines.append(f"  Reputação: consulta falhou ({_safe(rep['error'])})")
+            lines.append(f"  Reputação: consulta falhou ({safe(rep['error'])})")
         elif rep:
             lines.append(
                 f"  Reputação: {rep['abuse_confidence_score']}/100, "
-                f"{rep['total_reports']} denúncias, {rep['country']}, {_safe(str(rep['isp']))}"
+                f"{rep['total_reports']} denúncias, {rep['country']}, {safe(str(rep['isp']))}"
             )
         lines.append(f"  Próximo passo: {next_step}")
     return "\n".join(lines)
-
-
-_TODO = "_A escrever pelo analista._"
 
 
 def render_markdown(log: ParsedLog, summaries: list[SourceSummary], source: str) -> str:
@@ -448,7 +420,7 @@ def render_markdown(log: ParsedLog, summaries: list[SourceSummary], source: str)
     for s in summaries:
         if verdict(s)[0] not in NEEDS_ATTENTION:
             continue
-        ip = _code(s.srcip)
+        ip = code(s.srcip)
         if s.first_failure:
             timeline.append((s.first_failure.ts, f"Primeira falha de {ip}", s.first_failure))
         if s.threshold_event:
@@ -457,7 +429,7 @@ def render_markdown(log: ParsedLog, summaries: list[SourceSummary], source: str)
         if s.last_failure:
             timeline.append((s.last_failure.ts, f"Última falha de {ip}", s.last_failure))
         for x in s.compromise or s.suspect_logins:
-            text = f"Login aceito de {_code(x.event.user)}, vindo de {ip}"
+            text = f"Login aceito de {code(x.event.user)}, vindo de {ip}"
             timeline.append((x.event.ts, text, x.event))
     timeline.sort(key=lambda row: row[0])
 
@@ -471,12 +443,12 @@ def render_markdown(log: ParsedLog, summaries: list[SourceSummary], source: str)
         "|---|---|",
         "| Estado | Em análise |",
         "| Analista | |",
-        f"| Fonte | {_code(source)} |",
+        f"| Fonte | {code(source)} |",
         f"| Horários em | {log.timezone} |",
         "",
         "## 1. Resumo executivo",
         "",
-        _TODO,
+        TODO,
         "",
         "## 2. Linha do tempo",
         "",
@@ -491,10 +463,10 @@ def render_markdown(log: ParsedLog, summaries: list[SourceSummary], source: str)
         "|---|---|---|---|---|---|",
     ]
     for s in summaries:
-        failed = ", ".join(map(_code, sorted(s.users_failed))) or "-"
-        accepted = ", ".join(map(_code, sorted(s.users_accepted))) or "-"
+        failed = ", ".join(map(code, sorted(s.users_failed))) or "-"
+        accepted = ", ".join(map(code, sorted(s.users_accepted))) or "-"
         out.append(
-            f"| {_code(s.srcip)} | {'externo' if s.is_external else 'interno'} | {s.failures} "
+            f"| {code(s.srcip)} | {'externo' if s.is_external else 'interno'} | {s.failures} "
             f"| {failed} | {accepted} | {verdict(s)[0]} |"
         )
     out += [
@@ -502,11 +474,11 @@ def render_markdown(log: ParsedLog, summaries: list[SourceSummary], source: str)
         "Linhas do log citadas na linha do tempo:",
         "",
         "```text",
-        *dict.fromkeys(_safe(e.raw) for _, _, e in timeline),
+        *dict.fromkeys(safe(e.raw) for _, _, e in timeline),
         "```",
     ]
     for title in ("4. Veredito", "5. Contenção e resposta", "6. Melhoria da detecção"):
-        out += ["", f"## {title}", "", _TODO]
+        out += ["", f"## {title}", "", TODO]
     return "\n".join(out)
 
 
@@ -548,7 +520,7 @@ def main(argv: list[str] | None = None) -> int:
     if log.unparsed:
         _warn(
             f"{len(log.unparsed)} linha(s) de login não reconhecida(s); a análise está "
-            f"incompleta. Primeira: {_safe(log.unparsed[0])}"
+            f"incompleta. Primeira: {safe(log.unparsed[0])}"
         )
     if len(log.formats) > 1:
         _warn("o log mistura dois formatos de data; os horários podem não ser comparáveis.")

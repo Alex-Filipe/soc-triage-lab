@@ -1,0 +1,23 @@
+Return-Path: <ti@nuvora.example>
+Received: from smtp.nuvora.example (smtp.nuvora.example [10.0.8.25])
+ by mx.nuvora.example with ESMTPS id 2B90C4; Mon, 21 Dec 2026 14:03:10 -0300
+Authentication-Results: mx.nuvora.example;
+ spf=pass smtp.mailfrom=nuvora.example;
+ dkim=pass header.d=nuvora.example;
+ dmarc=pass header.from=nuvora.example
+From: =?utf-8?q?Suporte_de_TI_Nuvora?= <ti@nuvora.example>
+To: <todos@nuvora.example>
+Subject: =?utf-8?q?Manuten=C3=A7=C3=A3o_do_portal_no_s=C3=A1bado?=
+Date: Mon, 21 Dec 2026 14:03:08 -0300
+Message-ID: <20261221170308.2B90@nuvora.example>
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html><body>
+<p>Olá,</p>
+<p>O portal ficará fora do ar no sábado, das 8h às 10h, para manutenção.</p>
+<p>Detalhes em <a href="https://portal.nuvora.example/avisos">https://portal.nuvora.example/avisos</a>.</p>
+<p>Nenhuma ação é necessária, e a TI nunca pede senha por e-mail.</p>
+<p>Suporte de TI Nuvora</p>
+</body></html>
