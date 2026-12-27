@@ -1,0 +1,28 @@
+<!--
+  Regra local do laboratório (IDs a partir de 100000 são do usuário).
+
+  Ainda NÃO validada em um Wazuh rodando.
+
+  O que o Wazuh 4.14 já cobre e não precisa ser repetido aqui:
+    5712 / 5763  força bruta rápida: 8 falhas em 120 s do mesmo IP (nível 10)
+    40112        falhas em série seguidas de login aceito, em até 240 s (nível 12)
+
+  A lacuna: uma tentativa por minuto nunca soma 8 falhas em 120 s. A regra
+  abaixo conta 5 falhas em 15 min contra contas que existem (5760), os mesmos
+  limiares do tools/triage.py. O grupo authentication_failures é o que a 40112
+  procura para acusar um login aceito logo depois. O nível 9 fica abaixo do da
+  5763 para que o ataque rápido continue sendo da regra nativa.
+-->
+<group name="local,syslog,sshd,">
+
+  <rule id="100101" level="9" frequency="5" timeframe="900" ignore="60">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_source_ip />
+    <description>sshd: força bruta lenta, 5 falhas em 15 min vindas de $(srcip).</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+</group>
