@@ -5,7 +5,7 @@
 | Triagem de alertas e automação em Python | `tools/triage.py` | Pronto |
 | Análise de logs Linux | Caso 01 | Concluído |
 | Detecção em SIEM | `wazuh/` | Configurado, ainda não executado |
-| Phishing | `tools/phishing.py` e caso 02 | Triagem pronta, análise a escrever |
+| Phishing | `tools/phishing.py` e caso 02 | Concluído |
 | Uso seguro de IA na triagem | Caso 02 | Testado com um modelo local |
 | Análise de logs Windows | Caso 03 | Planejado |
 | Segurança em nuvem (AWS) | Caso 04 | Planejado |
@@ -13,11 +13,9 @@
 ## Próximos passos
 
 1. Subir o Wazuh e validar a regra 100101 (ver [`wazuh/README.md`](../wazuh/README.md)).
-2. **Caso 02, phishing:** escrever as conclusões do
-   [relatório](../cases/02-phishing/report.md).
-3. **Caso 03, Windows:** eventos de amostras públicas, como o
+2. **Caso 03, Windows:** eventos de amostras públicas, como o
    [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES).
-4. **Caso 04, AWS:** investigação nos
+3. **Caso 04, AWS:** investigação nos
    [logs públicos de CloudTrail do flaws.cloud](https://summitroute.com/blog/2020/10/09/public_dataset_of_cloudtrail_logs_from_flaws_cloud/)
    (T1078.004).
 

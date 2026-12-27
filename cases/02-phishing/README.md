@@ -67,4 +67,4 @@ python tools/ai_injection_check.py
 |---|---|
 | Triagem com o script | Feita |
 | Teste com IA local | Feito |
-| Análise e relatório | Fatos em [`report.md`](report.md); conclusões a escrever |
+| Análise e relatório | Feitos, em [`report.md`](report.md) |
