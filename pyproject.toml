@@ -15,7 +15,7 @@ dev = ["pytest>=8", "pyyaml>=6", "ruff>=0.6"]
 # Sem isto, o setuptools tenta empacotar cases/, reports/ e wazuh/ e falha.
 [tool.setuptools]
 package-dir = { "" = "tools" }
-py-modules = ["ai_injection_check", "lab_common", "local_ai", "phishing", "triage"]
+py-modules = ["ai_injection_check", "lab_common", "local_ai", "phishing", "triage", "wazuh_lab"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

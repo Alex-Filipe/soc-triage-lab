@@ -28,4 +28,4 @@ O `--format markdown` gera o rascunho do relatório, só com os fatos do log.
 |---|---|
 | Triagem com o script | Feita |
 | Análise e relatório | Feitos, em [`report.md`](report.md) |
-| Detecção no Wazuh | Ainda não executada |
+| Detecção no Wazuh | Feita. As regras nativas não acusaram a invasão; as [locais](../../wazuh/README.md#o-que-o-laboratório-descobriu) acusam |

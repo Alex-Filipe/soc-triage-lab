@@ -51,6 +51,26 @@ Dec 27 03:13:01 web01 sshd[2077]: Failed password for deploy from 203.0.113.37 p
 Dec 27 03:13:09 web01 sshd[2081]: Accepted password for deploy from 203.0.113.37 port 51999 ssh2
 ```
 
+### Investigação no Wazuh
+
+O log também foi enviado ao SIEM do laboratório e investigado no painel, em três buscas:
+
+| Busca | O que mostrou |
+|---|---|
+| `rule.level >= 10` | 2 alertas entre 21 eventos: força bruta (nível 10) e login aceito depois dela (nível 12) |
+| `data.srcip: "203.0.113.37"` | 15 eventos do mesmo IP: 14 falhas em 8 contas e o login em `deploy` |
+| `rule.id: (5715 or 100102)` | Os dois logins aceitos de `deploy`, comparados abaixo |
+
+| Login de `deploy` | Dono da conta | Atacante |
+|---|---|---|
+| Origem | `10.0.5.12`, rede interna | `203.0.113.37`, internet |
+| Hora no log | 02:14:06 | 03:13:09 |
+| Falhas antes, do mesmo IP | Nenhuma | 14 |
+| Nível do alerta | 3 | 12 |
+
+Os dois alertas graves vêm de regras criadas para este laboratório. Com as regras de fábrica,
+os dois logins aparecem iguais, no nível 3 (ver [`wazuh/`](../../wazuh/README.md)).
+
 ## 4. Veredito
 
 **É muito provável que o atacante tenha entrado na conta `deploy`.**
@@ -99,3 +119,7 @@ Ações recomendadas, em ordem:
 2. **Restringir o SSH à VPN**, para o serviço não ficar exposto à internet.
 3. **Bloquear o IP automaticamente** após 5 falhas em 15 minutos. Neste caso, o limiar
    foi atingido às 03:12:07, 62 s antes do acesso.
+4. **Criar um alerta para login aceito depois de força bruta.** É o evento mais grave do
+   caso, e as regras de fábrica do Wazuh não o acusaram, porque contam em separado as
+   falhas de contas que existem e que não existem (7 de cada). As
+   [regras locais](../../wazuh/config/local_rules.xml) somam as duas.

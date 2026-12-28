@@ -15,7 +15,7 @@ em Python.
 | [`tools/phishing.py`](tools/phishing.py): triagem de e-mails suspeitos | Pronto, com testes |
 | [Caso 01](cases/01-ssh-bruteforce/): força bruta em SSH com login aceito | Concluído, com [relatório](cases/01-ssh-bruteforce/report.md) |
 | [Caso 02](cases/02-phishing/): phishing que passa em SPF, DKIM e DMARC | Concluído, com [relatório](cases/02-phishing/report.md) e teste com IA |
-| [`wazuh/`](wazuh/): SIEM e regra para força bruta lenta | Configurado, ainda não executado |
+| [`wazuh/`](wazuh/): SIEM com regras próprias | Executado e testado; as regras acusam o caso 01, que as nativas não viram |
 | Casos 03 e 04: Windows e AWS | Planejados no [roadmap](docs/roadmap.md) |
 
 ## Triagem de logins SSH
@@ -80,7 +80,7 @@ ruff check tools tests
 ```
 cases/      casos: cenário, dados e relatório
 tools/      automação de triagem
-wazuh/      SIEM em Docker e regra local
+wazuh/      SIEM em Docker e regras locais
 reports/    modelo de relatório de incidente
 tests/      testes dos scripts e checagens da configuração do Wazuh
 docs/       roadmap
